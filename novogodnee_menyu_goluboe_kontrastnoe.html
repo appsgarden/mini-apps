@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf6f8">
+<title>Новогоднее меню</title>
+<style>
+:root{
+ --bg:#dceff2;--paper:#ffffff;--pink:#c8e5e9;--pink2:#add5dc;
+ --red:#287f8b;--red-dark:#205f69;--green:#477f78;--green-pale:#d9eeea;
+ --gold:#a98c4f;--text:#29464b;--muted:#58777d;--line:#c5dfe3;
+ --shadow:0 8px 26px rgba(32,95,105,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#dceff2 0%,#f4fafb 48%,#d8eaed 100%);color:var(--text);
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px}
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+.flake{position:absolute;top:-24px;color:#9fc9cf;opacity:.58;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(22px,110vh,0) rotate(180deg)}}
+.wrap{width:min(900px,100% - 32px);margin:0 auto;padding:24px 0 48px;position:relative}
+.hero{position:relative;text-align:center;padding:28px 18px 25px;border:1px solid #b9d9de;border-radius:25px;
+ background:linear-gradient(135deg,#fff 0%,#e6f4f6 55%,#cce5e9 100%);box-shadow:var(--shadow);overflow:hidden}
+.hero:before,.hero:after{content:"✧";position:absolute;color:#78b5bd;font-size:25px;opacity:.8}
+.hero:before{left:23px;top:20px}.hero:after{right:23px;top:20px}
+.kicker{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:#3f747c;font-weight:650}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,7vw,51px);font-weight:400;letter-spacing:.2px;color:#246d78;margin:9px 0 7px}
+.subtitle{font-size:13px;color:#58777d;line-height:1.6}
+.hero-art{margin-top:13px;font-size:24px;letter-spacing:9px;color:#397f88}
+.sound{margin-top:14px;background:#eaf5f6;border:1px solid #b9d9de;color:#286f79;border-radius:30px;padding:9px 14px;font-size:12px}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tabs{display:flex;gap:9px;justify-content:center;margin:20px 0 24px}
+.tab{border:1px solid #bddde1;background:#fff;color:#587b81;border-radius:30px;padding:11px 19px;font-size:13px;box-shadow:0 3px 10px #356f7912}
+.tab.active{background:#287f8b;border-color:#287f8b;color:#fff;box-shadow:0 4px 12px #287f8b30}
+.section{display:none}.section.active{display:block}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 2px 15px}
+.section-head h2{font:400 26px Georgia,"Times New Roman",serif;color:#246d78;margin:0}
+.section-head p{font-size:12px;line-height:1.55;color:var(--muted);margin:5px 0 0}
+.add-btn,.create-btn{border:0;border-radius:13px;background:#287f8b;color:#fff;padding:12px 16px;font-size:13px;box-shadow:0 4px 10px #287f8b26}
+.add-btn:active,.create-btn:active{transform:scale(.98)}
+.dish-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.dish{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.dish-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.dish-icon{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#dceff1;display:grid;place-items:center;font-size:18px}
+.dish-title{min-width:0;flex:1;border:0;border-bottom:1px solid #bddde1;background:transparent;padding:8px 2px;color:#285b63;font:500 17px Georgia,serif;outline:none}
+.dish-title::placeholder{color:#78999e}
+.remove{flex:0 0 30px;width:30px;height:30px;border:0;border-radius:50%;background:#eaf4f5;color:#347b84;font-size:19px}
+.field-label{display:block;color:#4d7880;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}
+.ingredients{width:100%;min-height:94px;resize:vertical;border:1px solid #c9e1e4;border-radius:11px;background:#f8fcfc;padding:11px;color:#625956;font:13px/1.65 system-ui,sans-serif;outline:none}
+.ingredients:focus,.dish-title:focus{border-color:#4d9aa4}
+.ingredients::placeholder{color:#a2b9bc}
+.empty{grid-column:1/-1;background:#fff;border:1px dashed #d3e5e7;border-radius:17px;padding:32px 16px;text-align:center;color:#58777d;font-size:13px;line-height:1.7}
+.create-wrap{text-align:center;padding:22px 0 8px}
+.create-btn{padding:14px 24px;font-size:14px}
+.shopping-panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:17px;box-shadow:var(--shadow)}
+.shop-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.shop-summary{font-size:12px;color:#58777d}
+.plain-btn{background:#eaf4f5;color:#286f79;border:1px solid #c3dfe3;border-radius:10px;padding:9px 12px;font-size:12px}
+.progress{height:7px;border-radius:9px;background:#d2e7e9;overflow:hidden;margin:14px 0 6px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#83b9bd,#b8cbb4);border-radius:9px;transition:width .2s}
+.progress-text{font-size:11px;color:#58777d}
+.category{margin-top:18px}
+.category h3{font:500 18px Georgia,serif;color:#286f79;margin:0 0 9px;padding-bottom:8px;border-bottom:1px solid #deebed}
+.product-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
+.product{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-radius:10px;background:#eaf5f6;font-size:13px;line-height:1.45;min-width:0}
+.product input{accent-color:#789681;width:17px;height:17px;flex:0 0 17px;margin:0;cursor:pointer}
+.product span{overflow-wrap:anywhere}
+.product.done span{text-decoration:line-through;color:#718e92}
+.no-list{text-align:center;padding:32px 12px;color:#58777d;font-size:13px;line-height:1.7}
+.footer{text-align:center;color:#66858a;font-size:11px;margin-top:26px;letter-spacing:1px}
+@media(max-width:620px){
+ .wrap{width:100%;padding:12px 12px 34px}
+ .hero{padding:25px 13px 20px;border-radius:20px}
+ .hero:before{left:13px;top:13px}.hero:after{right:13px;top:13px}
+ .kicker{font-size:9px;letter-spacing:1.7px}
+ h1{font-size:37px}
+ .subtitle{font-size:12px}
+ .hero-art{font-size:21px;margin-top:9px}
+ .tabs{margin:15px 0 21px;gap:7px}
+ .tab{flex:1;padding:11px 8px;font-size:12px}
+ .section-head{align-items:flex-start}
+ .section-head h2{font-size:24px}
+ .section-head p{font-size:11px}
+ .add-btn{padding:11px 12px;white-space:nowrap;font-size:12px}
+ .dish-grid{grid-template-columns:1fr;gap:11px}
+ .dish{padding:14px}
+ .dish-title{font-size:16px}
+ .ingredients{min-height:82px;font-size:13px}
+ .product-list{grid-template-columns:1fr}
+ .shopping-panel{padding:13px}
+ .create-btn{width:100%;max-width:360px}
+}
+@media print{
+ body{background:#fff}.snow,.hero,.tabs,.add-btn,.create-wrap,.remove,.footer{display:none!important}
+ .wrap{width:100%;padding:0}.section{display:none!important}#shoppingSection{display:block!important}
+ .shopping-panel{box-shadow:none;border:0}.product{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main class="wrap">
+<header class="hero">
+ <div class="kicker">уютное время · вкусные моменты</div>
+ <h1>Новогоднее меню</h1>
+ <div class="subtitle">Соберите праздничный стол и подготовьте список покупок</div>
+ <div class="hero-art">✧ ❄ ✧</div>
+ <button class="sound" id="soundBtn" onclick="toggleMusic()">♫ Включить тихую мелодию</button>
+</header>
+
+<nav class="tabs">
+ <button class="tab active" data-tab="menuSection">Моё меню</button>
+ <button class="tab" data-tab="shoppingSection">Список покупок</button>
+</nav>
+
+<section class="section active" id="menuSection">
+ <div class="section-head">
+  <div><h2>Мои блюда</h2><p>Придумайте название и добавьте все необходимые ингредиенты.</p></div>
+  <button class="add-btn" onclick="addDish()">＋ Добавить</button>
+ </div>
+ <div class="dish-grid" id="dishGrid"></div>
+ <div class="create-wrap"><button class="create-btn" onclick="createShoppingList()">Создать список покупок</button></div>
+</section>
+
+<section class="section" id="shoppingSection">
+ <div class="section-head">
+  <div><h2>Список покупок</h2><p>Продукты объединены и распределены по категориям.</p></div>
+ </div>
+ <div class="shopping-panel">
+  <div class="shop-toolbar">
+   <div class="shop-summary" id="shopSummary">Список ещё не создан</div>
+   <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <button class="plain-btn" onclick="uncheckAll()">Снять отметки</button>
+    <button class="plain-btn" onclick="window.print()">Распечатать</button>
+   </div>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="progress-text" id="progressText">Куплено: 0 из 0</div>
+  <div id="shoppingList"><div class="no-list">Здесь появится ваш общий список продуктов.<br>Сначала добавьте блюда в меню.</div></div>
+ </div>
+</section>
+<div class="footer">❄ С ТЕПЛОМ К НОВОМУ ГОДУ ❄</div>
+</main>
+<script>
+let dishes=JSON.parse(localStorage.getItem('light_menu_dishes')||'[]');
+let shopping=[];
+let bought=new Set(JSON.parse(localStorage.getItem('light_menu_bought')||'[]'));
+const categories=[
+ {name:'Овощи, фрукты и зелень',icon:'🥕',keys:['картоф','морков','огур','помидор','томат','лук','чеснок','перец болгар','свекл','капуст','лимон','мандари','апельс','яблок','груш','банан','зелень','укроп','петруш','салат','горошек','гриб','авокад','ягод']},
+ {name:'Мясо, птица и рыба',icon:'🍗',keys:['куриц','индейк','говядин','свинин','колбас','ветчин','бекон','фарш','рыб','лосос','семг','форел','кревет','краб','икра']},
+ {name:'Молочные продукты и яйца',icon:'🥛',keys:['молок','сливк','сыр','творог','масло слив','йогурт','сметан','яйц','моцарел','пармезан']},
+ {name:'Бакалея и консервы',icon:'🥫',keys:['мука','сахар','рис','греч','макарон','паст','горох','фасол','кукуруз','консерв','масло раст','уксус','соль','перец','паприк','специ','горчиц','майонез','кетчуп','соус','хлеб','багет','сухар','орех','желатин']},
+ {name:'Сладости и выпечка',icon:'🍫',keys:['шоколад','какао','мёд','мед','печень','конфет','ванил','разрыхл','изюм','корица','мармелад']},
+ {name:'Напитки',icon:'🥂',keys:['сок','вода','лимонад','чай','кофе','морс']}
+];
+function saveDishes(){localStorage.setItem('light_menu_dishes',JSON.stringify(dishes))}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderDishes(){
+ const grid=document.getElementById('dishGrid');grid.innerHTML='';
+ if(!dishes.length){grid.innerHTML='<div class="empty">Пока нет блюд.<br>Нажмите «Добавить», чтобы создать первое.</div>';return}
+ dishes.forEach((d,i)=>{
+  const card=document.createElement('article');card.className='dish';
+  card.innerHTML=`<div class="dish-top"><div class="dish-icon">🍽</div><input class="dish-title" placeholder="Название блюда" aria-label="Название блюда" value="${esc(d.name)}" data-name="${i}"><button class="remove" aria-label="Удалить блюдо" data-remove="${i}">×</button></div><label class="field-label">Ингредиенты</label><textarea class="ingredients" data-items="${i}" placeholder="Введите продукты, каждый с новой строки или через запятую">${esc(d.items)}</textarea>`;
+  grid.appendChild(card);
+ });
+ grid.querySelectorAll('[data-name]').forEach(el=>el.addEventListener('input',()=>{dishes[+el.dataset.name].name=el.value;saveDishes()}));
+ grid.querySelectorAll('[data-items]').forEach(el=>el.addEventListener('input',()=>{dishes[+el.dataset.items].items=el.value;saveDishes()}));
+ grid.querySelectorAll('[data-remove]').forEach(el=>el.addEventListener('click',()=>{dishes.splice(+el.dataset.remove,1);saveDishes();renderDishes()}));
+}
+function addDish(){dishes.push({name:'',items:''});saveDishes();renderDishes();const fields=document.querySelectorAll('.dish-title');fields[fields.length-1]?.focus()}
+function parseItems(text){
+ return text.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).map(raw=>{
+  const key=raw.replace(/\s+/g,' ').replace(/\s*[—–-]\s*[\d.,]+\s*(кг|г|гр|мл|л|шт\.?|зубчик(?:а|ов)?|пуч(?:ок|ка)|бан(?:ка|ки)|ст\.?\s*л\.?|ч\.?\s*л\.?)\s*$/i,'').trim();
+  return {name:raw.replace(/\s+/g,' '),key:key||raw};
+ });
+}
+function categoryFor(name){const n=name.toLocaleLowerCase('ru');for(const c of categories)if(c.keys.some(k=>n.includes(k)))return c.name;return 'Другое'}
+function createShoppingList(){
+ const map=new Map();
+ dishes.forEach(d=>parseItems(d.items).forEach(item=>{
+  const key=item.key.toLocaleLowerCase('ru').replace(/[.,]/g,'').trim();
+  if(!map.has(key))map.set(key,{name:item.name,key,category:categoryFor(item.name)});
+ }));
+ shopping=[...map.values()].sort((a,b)=>{
+  const ai=categories.findIndex(c=>c.name===a.category),bi=categories.findIndex(c=>c.name===b.category);
+  return (ai<0?99:ai)-(bi<0?99:bi)||a.name.localeCompare(b.name,'ru');
+ });
+ const valid=new Set(shopping.map(x=>x.key));bought=new Set([...bought].filter(x=>valid.has(x)));
+ localStorage.setItem('light_menu_bought',JSON.stringify([...bought]));
+ renderShopping();document.querySelector('[data-tab="shoppingSection"]').click();
+}
+function renderShopping(){
+ const target=document.getElementById('shoppingList');target.innerHTML='';
+ if(!shopping.length){target.innerHTML='<div class="no-list">Список пока пуст.<br>Добавьте ингредиенты к блюдам и создайте список покупок.</div>';updateProgress();return}
+ const grouped={};shopping.forEach(x=>(grouped[x.category]??=[]).push(x));
+ [...categories.map(c=>c.name),'Другое'].forEach(cat=>{
+  if(!grouped[cat]?.length)return;
+  const meta=categories.find(c=>c.name===cat),section=document.createElement('section');section.className='category';
+  const h=document.createElement('h3');h.textContent=(meta?meta.icon+' ':'')+cat;section.appendChild(h);
+  const list=document.createElement('div');list.className='product-list';
+  grouped[cat].forEach(item=>{
+   const label=document.createElement('label');label.className='product'+(bought.has(item.key)?' done':'');
+   const cb=document.createElement('input');cb.type='checkbox';cb.checked=bought.has(item.key);
+   cb.addEventListener('change',()=>{if(cb.checked)bought.add(item.key);else bought.delete(item.key);localStorage.setItem('light_menu_bought',JSON.stringify([...bought]));label.classList.toggle('done',cb.checked);updateProgress()});
+   const span=document.createElement('span');span.textContent=item.name;label.append(cb,span);list.appendChild(label);
+  });
+  section.appendChild(list);target.appendChild(section);
+ });
+ updateProgress();
+}
+function updateProgress(){
+ const total=shopping.length,done=shopping.filter(x=>bought.has(x.key)).length;
+ document.getElementById('progressBar').style.width=(total?done/total*100:0)+'%';
+ document.getElementById('progressText').textContent=`Куплено: ${done} из ${total}`;
+ document.getElementById('shopSummary').textContent=total?`Всего продуктов: ${total} · Осталось купить: ${total-done}`:'Список ещё не создан';
+}
+function uncheckAll(){bought.clear();localStorage.setItem('light_menu_bought','[]');renderShopping()}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));
+ document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab));
+}));
+function snow(){
+ const box=document.getElementById('snow');
+ for(let i=0;i<22;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%3?'❄':'✧';f.style.left=Math.random()*100+'%';f.style.fontSize=(8+Math.random()*10)+'px';f.style.animationDuration=(13+Math.random()*13)+'s';f.style.animationDelay=(-Math.random()*22)+'s';box.appendChild(f)}
+}
+let ctx=null,timer=null,on=false;
+function toggleMusic(){
+ const btn=document.getElementById('soundBtn');
+ if(on){clearInterval(timer);on=false;btn.textContent='♫ Включить тихую мелодию';return}
+ try{
+  ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
+  const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];let i=0;
+  const play=()=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.018,ctx.currentTime+.06);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+1.1);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.2)};
+  play();timer=setInterval(play,1350);on=true;btn.textContent='♫ Выключить мелодию';
+ }catch(e){btn.textContent='Звук недоступен'}
+}
+snow();renderDishes();updateProgress();
+</script>
+</body>
+</html>
