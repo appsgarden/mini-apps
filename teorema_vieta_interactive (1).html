@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8f5">
+<title>Теорема Виета — интерактивный урок, 8 класс</title>
+<style>
+:root{--ink:#24364b;--muted:#66788a;--blue:#6c9fc5;--blue2:#dcecf6;--teal:#438f91;--yellow:#fff0bd;--paper:#fffefa;--green:#e2f3e8;--greenInk:#286443;--red:#fde8e5;--redInk:#9b3c37;--line:#dceaf2;--shadow:0 12px 32px #30475b12}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background-color:#f6f7f4;background-image:linear-gradient(#dceaf255 1px,transparent 1px),linear-gradient(90deg,#dceaf255 1px,transparent 1px);background-size:24px 24px}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.shell{max-width:1120px;margin:auto;padding:22px 24px 64px 58px;position:relative}
+.shell:before{content:"";position:absolute;left:15px;top:20px;bottom:40px;width:18px;border-right:2px solid #c8d0d5;background:radial-gradient(ellipse at center,#aeb9c1 0 3px,transparent 4px) center 12px/16px 42px repeat-y}
+.topbar{position:sticky;top:0;z-index:10;background:#f8faf8ed;backdrop-filter:blur(12px);border-bottom:1px solid #dce5e9;margin:0 -24px 24px -58px;padding:10px 24px 10px 58px;display:flex;align-items:center;gap:18px}
+.brand{font-weight:750;white-space:nowrap;font-size:14px;color:#526b80}
+.nav{display:flex;gap:7px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.nav a{text-decoration:none;white-space:nowrap;padding:7px 11px;border-radius:20px;font-size:13px;color:#536b7d}
+.nav a:hover{background:var(--blue2)}
+.progress{height:5px;background:#e6edf0;border-radius:8px;overflow:hidden;width:90px;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
+.hero,.panel{background:#fffefaed;border:1px solid #e1e9e9;border-radius:22px;box-shadow:var(--shadow)}
+.hero{padding:clamp(24px,5vw,54px);position:relative;overflow:hidden}
+.eyebrow{letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-size:12px;font-weight:800}
+h1{font-size:clamp(36px,6vw,64px);line-height:1.05;letter-spacing:-.04em;margin:12px 0}
+h2{font-size:clamp(25px,4vw,34px);line-height:1.2;margin:0 0 12px;letter-spacing:-.025em}
+h3{font-size:19px;margin:0 0 8px}
+p{margin:8px 0 14px}
+.lead{font-size:clamp(17px,2.4vw,21px);color:#586d7d;max-width:700px}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:26px;align-items:center}
+.equation-art{background:#edf5f8;border:1px solid #d5e6ed;border-radius:18px;padding:26px;text-align:center;transform:rotate(1deg)}
+.big-equation{font-family:Georgia,serif;font-size:clamp(23px,4vw,38px);font-weight:700;color:#315b78;white-space:nowrap}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.pill{background:#edf4f5;border:1px solid #dce8e8;padding:7px 12px;border-radius:30px;font-size:13px;color:#536c7b}
+.btn{border:0;border-radius:12px;padding:11px 17px;background:#315f7d;color:white;font-weight:700;box-shadow:0 4px 10px #315f7d20;transition:.18s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none!important;filter:none!important}
+.btn.secondary{background:#e8f1f5;color:#31566f;box-shadow:none}
+.btn.ghost{background:transparent;color:#486b80;border:1px solid #cbdce4;box-shadow:none}
+.btn.small{padding:8px 12px;font-size:14px}
+.section{margin-top:28px;scroll-margin-top:88px}
+.panel{padding:clamp(19px,3vw,30px);margin-top:15px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:12px}
+.kicker{font-size:12px;color:var(--teal);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.muted{color:var(--muted)}
+.goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:18px}
+.goal{padding:10px 12px;border-radius:12px;background:#f4f8f7;font-size:14px}
+.goal:before{content:"✓";color:var(--teal);font-weight:900;margin-right:9px}
+.question{padding:17px 0;border-top:1px solid #e6eceb}
+.question:first-child{border-top:0}
+.qtitle{font-weight:700;margin-bottom:10px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.option{border:1px solid #d7e2e7;border-radius:11px;padding:10px 12px;background:#fff;text-align:left;color:var(--ink);min-height:44px}
+.option.selected{border-color:var(--teal);background:#edf7f5;box-shadow:inset 0 0 0 1px var(--teal)}
+.feedback{display:none;margin-top:10px;padding:10px 13px;border-radius:10px;font-size:14px}
+.feedback.show{display:block}.feedback.good{background:var(--green);color:var(--greenInk)}.feedback.bad{background:var(--red);color:var(--redInk)}
+.answer-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=text],input[type=number]{width:min(170px,100%);min-height:44px;border:1px solid #cbd9df;border-radius:10px;padding:9px 12px;background:white;color:var(--ink)}
+input:focus{outline:3px solid #b9dbe8;outline-offset:1px}
+.theory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.note{padding:19px;border-radius:16px;background:#f1f7f9;border:1px solid #dceaf0}
+.note.yellow{background:#fff8df;border-color:#f0e5bd}
+.formula{font-family:Georgia,"Times New Roman",serif;font-size:clamp(23px,4vw,32px);font-weight:700;text-align:center;color:#245674;margin:12px 0;overflow-wrap:anywhere}
+.formula small{font:600 13px system-ui;color:#718391;display:block}
+.coef{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+.coef span{padding:8px 14px;border-radius:10px;background:white;border:1px solid #dbe7eb;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.step{padding:13px;border-radius:13px;background:#fff;border:1px solid #e0e9eb;text-align:center}
+.step b{display:block;font-size:21px;color:#315f7d}
+.pair{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.num{font:700 26px Georgia;background:#fff;border:1px solid #d9e5e9;border-radius:12px;padding:10px 19px}
+.rule{border-left:4px solid var(--teal);padding:10px 14px;background:#f1f8f6;border-radius:0 12px 12px 0;margin-top:12px}
+.task{border:1px solid #e0e8e8;border-radius:16px;padding:19px;margin:12px 0;background:#fff}
+.task-top{display:flex;gap:12px;align-items:flex-start}
+.numtag{width:32px;height:32px;display:grid;place-items:center;flex-shrink:0;background:#e5f0f5;color:#315f7d;border-radius:10px;font-weight:800}
+.task h3{margin:1px 0 3px}
+.task .hint{display:none;background:#fff8df;padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
+.task .hint.show{display:block}
+.task-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.task-result{margin-top:10px}
+.choice-cards{display:flex;gap:8px;flex-wrap:wrap}
+.choice-cards button{min-width:55px;padding:10px;border:1px solid #d6e2e7;background:white;border-radius:10px;font-weight:700}
+.choice-cards button.selected{background:#e5f3f0;border-color:var(--teal)}
+.homework .task{background:#fffefa}
+.score{font-weight:800;color:#286b61}
+.footer{text-align:center;color:#71818c;font-size:13px;padding:28px 0 0}
+.reset{float:right}
+@media(max-width:760px){
+ .shell{padding:12px 13px 45px 28px}.shell:before{left:4px;width:13px}
+ .topbar{margin:0 -13px 16px -28px;padding:9px 13px 9px 28px;gap:9px}
+ .brand{display:none}.progress{width:54px}.nav a{font-size:12px;padding:7px 9px}
+ .hero-grid{grid-template-columns:1fr}.equation-art{max-width:420px;width:100%;margin:auto}
+ .goals,.theory-grid{grid-template-columns:1fr}
+ .steps{grid-template-columns:1fr}
+ .section-head{align-items:flex-start;flex-direction:column}
+ .panel{border-radius:17px}
+}
+@media(max-width:420px){
+ body{font-size:15px;background-size:20px 20px}
+ .shell{padding-right:10px;padding-left:23px}
+ .topbar{margin-left:-23px;padding-left:23px}
+ .options{grid-template-columns:1fr}
+ .hero{padding:22px 17px}
+ .task{padding:14px}
+ .answer-row{align-items:stretch}
+ input[type=text],input[type=number]{width:100%;max-width:100%}
+ .answer-row input{flex:1 1 105px}
+ .btn{min-height:44px}
+ .formula{font-size:clamp(21px,7vw,28px)}
+ .reset{float:none}
+}
+
+/* CREATIVE REDESIGN */
+:root{
+ --ink:#202447;--muted:#626887;--blue:#5265e8;--blue2:#e8eaff;--teal:#00a99a;
+ --yellow:#fff1a8;--paper:#fffefa;--green:#dff8e9;--greenInk:#176744;
+ --red:#ffe2e5;--redInk:#9e2947;--line:#e4e5f3;--shadow:0 18px 45px #29316b1c;
+ --violet:#8b5cf6;--coral:#ff6b72;--lime:#c8f169;
+}
+body{
+ color:var(--ink);background:#f5f4ff;
+ background-image:radial-gradient(circle at 8% 8%,#ffcfda80 0 2px,transparent 3px),
+ radial-gradient(circle at 92% 20%,#c9f3e780 0 3px,transparent 4px),
+ linear-gradient(135deg,#f7f5ff 0%,#f0f8ff 48%,#fff5f1 100%);
+ background-size:34px 34px,46px 46px,auto;background-attachment:fixed
+}
+.shell:before{border:0;width:10px;border-radius:20px;background:linear-gradient(180deg,var(--coral),#ffbd68,var(--violet),#5b9ef2,var(--teal));opacity:.85}
+.topbar{background:#ffffffdf;border:1px solid #fff;box-shadow:0 8px 28px #343b7b12;border-radius:0 0 18px 18px}
+.brand{color:#5962bb}
+.nav a{font-weight:700;color:#52577e}
+.nav a:hover,.nav a:focus{background:#eeeaff;color:#5541bf}
+.progress{height:8px;background:#ecebfa}.progress span{background:linear-gradient(90deg,var(--coral),#ffbd68,var(--violet),var(--teal));border-radius:8px}
+.hero,.panel{background:#ffffffed;border:1px solid #fff;border-radius:27px;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(125deg,#fff 0%,#f3f0ff 55%,#e9fbf7 100%);border:1px solid #fff;isolation:isolate}
+.hero:after{content:"✦";position:absolute;z-index:-1;right:5%;top:3%;font-size:clamp(100px,20vw,220px);line-height:1;color:#8275ef12;transform:rotate(14deg)}
+.eyebrow,.kicker{color:#6b55d9}
+h1{color:#28275a}
+h1:after{content:"";display:block;width:90px;height:7px;border-radius:9px;margin-top:13px;background:linear-gradient(90deg,var(--coral),#ffbf63,var(--violet))}
+h2{color:#292b5c}
+.lead{color:#5d6386}
+.equation-art{background:linear-gradient(145deg,#e9eaff,#e4fbf5);border:2px solid #fff;box-shadow:0 12px 28px #5e61bd18;transform:rotate(1.2deg);position:relative}
+.equation-art:before{content:"✦";position:absolute;right:15px;top:8px;color:#ff9b72;font-size:26px}
+.big-equation{color:#5146b9}
+.num{background:#fff;border:2px solid #c9c7ff;color:#5146b9;box-shadow:0 5px 0 #d9d7ff}
+.pill{background:#f0efff;border:1px solid #dfdcff;color:#5a50a5;font-weight:700}
+.btn{background:linear-gradient(115deg,#5b5ee8,#8758d9);box-shadow:0 7px 16px #6457d533;border-radius:13px}
+.btn.secondary{background:#e8f8f3;color:#16786e;border:1px solid #c7eee4}
+.btn.ghost{background:#fff;color:#5a55a7;border:1px solid #d9d5ff}
+.btn:hover{box-shadow:0 9px 20px #6457d544}
+.goal{background:linear-gradient(110deg,#f2f0ff,#effbf8);border:1px solid #e8e5ff;border-radius:14px;font-weight:600}
+.goal:before{color:#00a99a}
+.panel{padding:clamp(20px,3vw,32px)}
+.question{border-color:#eceafa}
+.option{border:1.5px solid #e0e1f3;border-radius:13px;background:#fff;color:#34365e;transition:.18s}
+.option:hover{border-color:#a9a0f4;background:#f8f6ff;transform:translateY(-1px)}
+.option.selected{border-color:#6e60dc;background:#efedff;box-shadow:inset 0 0 0 1px #6e60dc}
+.feedback{border-radius:13px;font-weight:600}
+.theory-grid{gap:16px}
+.note{background:linear-gradient(145deg,#eff6ff,#f3f0ff);border:1px solid #e1e4ff;border-radius:19px;position:relative;overflow:visible}
+.note:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:0 5px 5px 0;background:linear-gradient(var(--blue),var(--violet))}
+.note.yellow{background:linear-gradient(145deg,#fff9dc,#fff0e7);border-color:#f6e8c5}
+.formula{color:#4d48b4}
+.coef span{background:#fff;border:1px solid #e4e1ff;border-radius:12px;color:#4f4a91}
+.step{background:#fff;border:1px solid #e5e3fb;border-radius:15px}
+.step b{color:#6254d4}
+.rule{border-left-color:#00a99a;background:#eaf9f4;border-radius:0 14px 14px 0}
+.task{border:1.5px solid #e8e6fa;border-radius:19px;box-shadow:0 7px 20px #393b7610;transition:.2s}
+.task:hover{border-color:#d4cffb;box-shadow:0 12px 25px #393b7618}
+.numtag{background:linear-gradient(145deg,#6867ed,#a06be8);color:white;border-radius:11px;box-shadow:0 4px 0 #d9d4ff}
+.task .hint{background:#fff6d8;border:1px solid #f4e4a5;border-radius:13px}
+.choice-cards button{border:1.5px solid #e2e0f6;border-radius:12px;color:#514a9b}
+.choice-cards button.selected{background:#e9e8ff;border-color:#7164de}
+.score{color:#138477}
+.footer{color:#747694}
+.tip{
+ display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+ width:19px;height:19px;margin-left:4px;border-radius:50%;
+ background:#eeeaff;color:#6254c8;border:1px solid #d9d3ff;
+ font-size:12px;font-weight:900;line-height:1;cursor:pointer;position:relative;
+}
+.tip:focus{outline:3px solid #c8c1ff;outline-offset:2px}
+.tip:after{
+ content:attr(data-tip);position:absolute;z-index:30;left:50%;bottom:calc(100% + 10px);
+ transform:translate(-50%,5px);width:min(260px,78vw);padding:11px 13px;
+ border-radius:12px;background:#292852;color:#fff;font:500 13px/1.45 system-ui,sans-serif;
+ text-align:left;box-shadow:0 10px 28px #1c1c4938;opacity:0;visibility:hidden;
+ pointer-events:none;transition:.18s;white-space:normal
+}
+.tip:before{content:"";position:absolute;z-index:31;left:50%;bottom:calc(100% + 4px);
+ border:6px solid transparent;border-top-color:#292852;opacity:0;visibility:hidden}
+.tip:hover:after,.tip:focus:after,.tip.open:after,.tip:hover:before,.tip:focus:before,.tip.open:before{
+ opacity:1;visibility:visible;transform:translate(-50%,0)
+}
+.tip.left:after{left:0;transform:translate(0,5px)}
+.tip.left:hover:after,.tip.left:focus:after,.tip.left.open:after{transform:translate(0,0)}
+@media(max-width:760px){
+ .hero,.panel{border-radius:21px}
+ .hero:after{right:0;top:0}
+}
+@media(max-width:420px){
+ .tip:after{left:auto;right:-8px;transform:translate(0,5px)}
+ .tip:hover:after,.tip:focus:after,.tip.open:after{transform:translate(0,0)}
+ .tip:before{left:auto;right:0}
+}
+
+
+.step-work{display:grid;gap:12px;margin-top:12px}.step-line{padding:14px;border:1px solid #e1e9ed;border-radius:13px;background:#fbfdff}.step-line>b{display:block;margin-bottom:5px}.step-line.correct{border-color:#48a978;background:#effaf3}.step-line.incorrect{border-color:#d96b65;background:#fff2f0}.step-line .step-feedback{margin-top:8px}.step-line input{margin:4px 0}.report-actions{margin-top:18px;padding:17px;border-radius:15px;background:#f0f8f5;border:1px solid #cfe7dc}.report-actions p{margin-top:0}.homework .task.locked{opacity:.96}.homework .task.locked input{background:#f1f3f4;color:#596775}.homework .task .feedback{white-space:normal}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+ <div class="brand">АЛГЕБРА · 8 КЛАСС</div>
+ <nav class="nav" aria-label="Навигация по уроку">
+  <a href="#warmup">Разминка</a><a href="#theory">Теория</a><a href="#practice">Тренажёр</a><a href="#summary">Итоги</a><a href="#homework">Домашняя работа</a>
+ </nav>
+ <div class="progress" title="Прогресс урока"><span id="progressBar"></span></div>
+</header>
+
+<section class="hero" id="start">
+ <div class="hero-grid">
+  <div>
+   <div class="eyebrow">Алгебра · 8 класс · 45 минут</div>
+   <h1>Теорема<br>Виета <button class="tip" type="button" aria-label="Подсказка" data-tip="Теорема Виета помогает находить корни по их сумме и произведению — без вычисления дискриминанта в простых случаях.">?</button></h1>
+   <p class="lead">Как найти корни уравнения, не решая его привычным способом?</p>
+   <div class="meta"><span class="pill">45 минут</span><span class="pill">Теория + практика</span><span class="pill">7 заданий</span></div>
+   <p>Сегодня научимся видеть корни квадратного уравнения через их сумму и произведение.</p>
+   <button class="btn" onclick="document.querySelector('#warmup').scrollIntoView()">Начать урок →</button>
+  </div>
+  <div class="equation-art">
+   <div class="eyebrow">Квадратное уравнение</div>
+   <div class="big-equation">x² − 5x + 6 = 0</div>
+   <div class="pair"><span class="num">2</span><span style="color:#438f91;font-weight:800">+</span><span class="num">3</span></div>
+   <div class="muted">2 + 3 = 5 &nbsp; · &nbsp; 2 · 3 = 6</div>
+  </div>
+ </div>
+ <div class="goals">
+  <div class="goal">Вспомнить квадратное уравнение и его корни</div>
+  <div class="goal">Понять теорему Виета</div>
+  <div class="goal">Находить сумму и произведение корней</div>
+  <div class="goal">Подбирать корни и составлять уравнения</div>
+ </div>
+</section>
+
+<section class="section" id="warmup">
+ <div class="section-head"><div><div class="kicker">Этап 1 · 5 минут</div><h2>Разминка</h2><p class="muted">Вспомним то, что понадобится для новой темы.</p></div></div>
+ <div class="panel" id="warmupBox">
+  <div class="question" data-q="w1">
+   <div class="qtitle">1. Какое уравнение является квадратным?</div>
+   <div class="options"><button class="option" data-v="a">3x + 5 = 0</button><button class="option" data-v="b">x² − 4x + 3 = 0</button><button class="option" data-v="c">x³ − 1 = 0</button></div>
+   <div class="feedback" data-feedback></div>
+  </div>
+  <div class="question" data-q="w2">
+   <div class="qtitle">2. Назовите коэффициенты a, b и c в уравнении 2x² − 7x + 3 = 0.</div>
+   <div class="answer-row"><input data-answer="2,-7,3" type="text" placeholder="Например: 1, -5, 6"><button class="btn small" onclick="checkText(this)">Проверить</button></div><div class="feedback" data-feedback></div>
+  </div>
+  <div class="question" data-q="w3">
+   <div class="qtitle">3. Что значит решить уравнение?</div>
+   <div class="options"><button class="option" data-v="a">Найти все значения переменной, при которых равенство верно</button><button class="option" data-v="b">Упростить запись</button><button class="option" data-v="c">Найти коэффициенты</button></div><div class="feedback" data-feedback></div>
+  </div>
+  <div class="question" data-q="w4">
+   <div class="qtitle">4. Является ли число 2 корнем уравнения x² − 5x + 6 = 0?</div>
+   <div class="options"><button class="option" data-v="yes">Да</button><button class="option" data-v="no">Нет</button></div><div class="feedback" data-feedback></div>
+  </div>
+  <div class="question" data-q="w5">
+   <div class="qtitle">5. Сколько корней может иметь квадратное уравнение?</div>
+   <div class="options"><button class="option" data-v="1">Только один</button><button class="option" data-v="2">Два или ни одного</button><button class="option" data-v="3">Два, один или ни одного</button></div><div class="feedback" data-feedback></div>
+  </div>
+  <p class="muted" style="font-size:13px">Для устного обсуждения: сначала ответьте самостоятельно, затем проверьте себя.</p>
+ </div>
+</section>
+
+<section class="section" id="theory">
+ <div class="section-head"><div><div class="kicker">Этап 2 · 10 минут</div><h2>Изучаем теорему Виета</h2><p class="muted">Главная идея: корни связаны с коэффициентами уравнения.</p></div></div>
+ <div class="panel">
+  <div class="theory-grid">
+   <div class="note">
+    <h3>1. Вспоминаем форму</h3>
+    <div class="formula">ax² + bx + c = 0</div>
+    <div class="coef"><span>a — первый</span><span>b — второй</span><span>c — свободный</span></div>
+    <p class="muted">Здесь <b>a ≠ 0</b>. Если a = 1, уравнение называется приведённым.</p>
+   </div>
+   <div class="note yellow">
+    <h3>2. Теорема Виета <button class="tip" type="button" aria-label="Что означает теорема" data-tip="Эти две связи работают для корней приведённого квадратного уравнения. Сначала найди сумму, затем произведение.">?</button></h3>
+    <p>Для приведённого уравнения:</p>
+    <div class="formula">x² + px + q = 0</div>
+    <div class="formula">x₁ + x₂ = −p <button class="tip" type="button" aria-label="Подсказка о сумме" data-tip="Сложи корни. Полученное число равно коэффициенту p, взятому с противоположным знаком.">?</button></div>
+    <div class="formula">x₁ · x₂ = q <button class="tip" type="button" aria-label="Подсказка о произведении" data-tip="Перемножь корни. Результат равен свободному члену q.">?</button></div>
+    <p>Сумма корней — коэффициент при x с противоположным знаком. Произведение — свободный член.</p>
+   </div>
+   <div class="note">
+    <h3>3. Общий случай</h3>
+    <div class="formula">ax² + bx + c = 0</div>
+    <div class="formula">x₁ + x₂ = −b/a</div>
+    <div class="formula">x₁ · x₂ = c/a</div>
+    <p class="muted">Можно разделить все члены уравнения на a и получить приведённое уравнение.</p>
+   </div>
+   <div class="note">
+    <h3>4. Разбираем пример</h3>
+    <div class="formula">x² − 5x + 6 = 0</div>
+    <div class="steps">
+     <div class="step"><b>5</b><small>сумма корней</small></div>
+     <div class="step"><b>6</b><small>произведение</small></div>
+     <div class="step"><b>2 и 3</b><small>подходящие числа</small></div>
+    </div>
+    <div class="rule">2 + 3 = 5 и 2 · 3 = 6. Значит, корни — 2 и 3.</div>
+   </div>
+  </div>
+  <div class="note yellow" style="margin-top:14px">
+   <h3>5. Как определить знаки корней? <button class="tip" type="button" aria-label="Подсказка о знаках" data-tip="Отрицательное произведение означает разные знаки. Положительное — одинаковые знаки; их определяет сумма.">?</button></h3>
+   <div class="theory-grid">
+    <div><b>Произведение положительное</b><br><span class="muted">Корни одного знака. Сумма помогает понять какого.</span><br><b>Например:</b> сумма 7, произведение 12 → оба положительные.</div>
+    <div><b>Произведение отрицательное</b><br><span class="muted">Корни разных знаков.</span><br><b>Например:</b> сумма 1, произведение −6 → 3 и −2.</div>
+   </div>
+   <p class="muted">Если произведение положительное, а сумма отрицательная, оба корня отрицательные: например, −2 и −3.</p>
+  </div>
+  <div class="rule"><b>6. Обратная теорема.</b> Если два числа имеют нужную сумму и произведение, то они являются корнями соответствующего приведённого квадратного уравнения.</div>
+  <div class="note" style="margin-top:14px;text-align:center">
+   <div class="eyebrow">Запомни главное</div>
+   <div class="formula">x₁ + x₂ = −p &nbsp;&nbsp; x₁ · x₂ = q</div>
+   <p>Сначала смотри на произведение — оно подскажет знаки. Затем используй сумму.</p>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="practice">
+ <div class="section-head"><div><div class="kicker">Этап 3 · 20 минут</div><h2>Интерактивный тренажёр</h2><p class="muted">Выполняй задания по порядку. Подсказка не раскрывает ответ.</p></div><span class="pill" id="practiceScore">Верно: 0 из 7</span></div>
+ <div class="panel">
+  <div class="task" data-task="t1">
+   <div class="task-top"><span class="numtag">1</span><div><h3>Найди сумму и произведение</h3><div class="muted">Для уравнения x² − 7x + 12 = 0 заполни оба поля.</div></div></div>
+   <div class="step-work" data-step-group="t1">
+    <div class="step-line"><b>Шаг 1. Найди сумму корней</b><div class="answer-row"><label>S <input type="number" data-step-field="t1sum"></label></div><button class="btn ghost small" onclick="checkLessonStep(this)">Проверить шаг</button><div class="feedback step-feedback" data-step-feedback></div></div>
+    <div class="step-line"><b>Шаг 2. Найди произведение корней</b><div class="answer-row"><label>P <input type="number" data-step-field="t1prod"></label></div><button class="btn ghost small" onclick="checkLessonStep(this)">Проверить шаг</button><div class="feedback step-feedback" data-step-feedback></div></div>
+    <div class="step-line"><b>Шаг 3. Найди сами корни</b><div class="answer-row"><input type="number" data-step-field="t1root1" placeholder="Первый корень"><input type="number" data-step-field="t1root2" placeholder="Второй корень"></div><button class="btn ghost small" onclick="checkLessonStep(this)">Проверить шаг</button><div class="feedback step-feedback" data-step-feedback></div></div>
+   </div>
+   <div class="task-actions"><button class="btn ghost small" onclick="hint('t1')">Подсказка</button><button class="btn ghost small" onclick="retry('t1')">Сбросить</button></div><div class="hint" data-hint>Сначала найди S = −p и P = q, затем подбери два числа с такой суммой и произведением.</div><div class="feedback task-result" data-result></div>
+  </div>
+  <div class="task" data-task="t2">
+   <div class="task-top"><span class="numtag">2</span><div><h3>Заполни пропуски</h3><div class="muted">x² + 6x + 8 = 0</div></div></div>
+   <div class="step-work" data-step-group="t2">
+    <div class="step-line"><b>Шаг 1. Найди сумму корней</b><input type="number" data-step-field="t2sum" placeholder="S"><button class="btn ghost small" onclick="checkLessonStep(this)">Проверить шаг</button><div class="feedback step-feedback" data-step-feedback></div></div>
+    <div class="step-line"><b>Шаг 2. Найди произведение корней</b><input type="number" data-step-field="t2prod" placeholder="P"><button class="btn ghost small" onclick="checkLessonStep(this)">Проверить шаг</button><div class="feedback step-feedback" data-step-feedback></div></div>
+    <div class="step-line"><b>Шаг 3. Найди сами корни</b><div class="answer-row"><input type="number" data-step-field="t2root1" placeholder="Первый корень"><input type="number" data-step-field="t2root2" placeholder="Второй корень"></div><button class="btn ghost small" onclick="checkLessonStep(this)">Проверить шаг</button><div class="feedback step-feedback" data-step-feedback></div></div>
+   </div>
+   <div class="task-actions"><button class="btn ghost small" onclick="hint('t2')">Подсказка</button><button class="btn ghost small" onclick="retry('t2')">Сбросить</button></div><div class="hint" data-hint>Коэффициент при x положительный. Не забудь, что сумму нужно взять с противоположным знаком.</div><div class="feedback task-result" data-result></div>
+  </div>
+  <div class="task" data-task="t3">
+   <div class="task-top"><span class="numtag">3</span><div><h3>Подбери корни</h3><div class="muted">x² − 9x + 20 = 0. Выбери два числа.</div></div></div>
+   <div class="choice-cards"><button type="button" data-pick="2">2</button><button type="button" data-pick="4">4</button><button type="button" data-pick="5">5</button><button type="button" data-pick="8">8</button><button type="button" data-pick="-4">−4</button></div>
+   <div class="task-actions"><button class="btn small" onclick="checkTask('t3')">Проверить</button><button class="btn ghost small" onclick="hint('t3')">Подсказка</button><button class="btn ghost small" onclick="retry('t3')">Сбросить</button></div><div class="hint" data-hint>Нужны два числа, сумма которых равна 9, а произведение — 20.</div><div class="feedback task-result" data-result></div>
+  </div>
+  <div class="task" data-task="t4">
+   <div class="task-top"><span class="numtag">4</span><div><h3>Определи знаки корней</h3><div class="muted">Для каждого уравнения выбери подходящий вариант.</div></div></div>
+   <div class="question" data-sub="a"><b>x² − 5x + 6 = 0</b><div class="options"><button class="option" data-v="pos">Оба положительные</button><button class="option" data-v="neg">Оба отрицательные</button><button class="option" data-v="diff">Разных знаков</button></div></div>
+   <div class="question" data-sub="b"><b>x² + 5x + 6 = 0</b><div class="options"><button class="option" data-v="pos">Оба положительные</button><button class="option" data-v="neg">Оба отрицательные</button><button class="option" data-v="diff">Разных знаков</button></div></div>
+   <div class="question" data-sub="c"><b>x² + x − 6 = 0</b><div class="options"><button class="option" data-v="pos">Оба положительные</button><button class="option" data-v="neg">Оба отрицательные</button><button class="option" data-v="diff">Разных знаков</button></div></div>
+   <div class="task-actions"><button class="btn small" onclick="checkTask('t4')">Проверить</button><button class="btn ghost small" onclick="hint('t4')">Подсказка</button><button class="btn ghost small" onclick="retry('t4')">Сбросить</button></div><div class="hint" data-hint>Смотри на произведение: при положительном корни одного знака, при отрицательном — разных. Сумма определяет общий знак.</div><div class="feedback task-result" data-result></div>
+  </div>
+  <div class="task" data-task="t5">
+   <div class="task-top"><span class="numtag">5</span><div><h3>Восстанови уравнение</h3><div class="muted">Корни равны 3 и 7. Заполни: x² − ___x + ___ = 0.</div></div></div>
+   <div class="answer-row"><label>Коэффициент при x <input type="number" data-field="sum" placeholder="Сумма корней"></label><label>Свободный член <input type="number" data-field="prod" placeholder="Произведение"></label></div>
+   <div class="task-actions"><button class="btn small" onclick="checkTask('t5')">Проверить</button><button class="btn ghost small" onclick="hint('t5')">Подсказка</button><button class="btn ghost small" onclick="retry('t5')">Сбросить</button></div><div class="hint" data-hint>Для уравнения x² + px + q = 0 коэффициент p противоположен сумме корней.</div><div class="feedback task-result" data-result></div>
+  </div>
+  <div class="task" data-task="t6">
+   <div class="task-top"><span class="numtag">6</span><div><h3>Найди ошибку в решении</h3><div class="muted">Для x² + 4x + 3 = 0 ученик написал: «Сумма корней 4, произведение 3. Корни 1 и 3».</div></div></div>
+   <div class="qtitle">В чём ошибка?</div>
+   <div class="options"><button class="option" data-v="sign">Неверно определён знак суммы корней</button><button class="option" data-v="prod">Неверно определено произведение</button><button class="option" data-v="none">Ошибки нет</button></div>
+   <div class="task-actions"><button class="btn small" onclick="checkTask('t6')">Проверить</button><button class="btn ghost small" onclick="hint('t6')">Подсказка</button><button class="btn ghost small" onclick="retry('t6')">Сбросить</button></div><div class="hint" data-hint>Сравни коэффициент при x с суммой корней. В формуле есть знак минус.</div><div class="feedback task-result" data-result></div>
+  </div>
+  <div class="task" data-task="t7">
+   <div class="task-top"><span class="numtag">7</span><div><h3>Реши уравнение по шагам</h3><div class="muted">Двигайся последовательно: сначала приведи уравнение к приведённому виду, затем найди сумму и произведение корней, и только после этого сами корни.</div></div></div>
+   <div class="note yellow" style="margin:12px 0"><b>Исходное уравнение:</b><div class="formula">2x² − 16x + 30 = 0</div><p class="muted">Подсказка: уравнение не приведённое. Раздели обе части на старший коэффициент.</p></div>
+   <div class="step-work" data-step-group="t7">
+    <div class="step-line"><b>Шаг 1. Приведи уравнение</b><p class="muted">На какое число нужно разделить все коэффициенты?</p><input type="number" data-step-field="divisor" placeholder="Делитель"><button class="btn ghost small" onclick="checkLessonStep(this)">Проверить шаг</button><div class="feedback step-feedback" data-step-feedback></div></div>
+    <div class="step-line"><b>Шаг 2. Запиши приведённое уравнение</b><p class="muted">Впиши коэффициент при x и свободный член: x² + px + q = 0.</p><div class="answer-row"><label>p <input type="number" data-step-field="p" placeholder="Коэффициент p"></label><label>q <input type="number" data-step-field="q" placeholder="Коэффициент q"></label></div><button class="btn ghost small" onclick="checkLessonStep(this)">Проверить шаг</button><div class="feedback step-feedback" data-step-feedback></div></div>
+    <div class="step-line"><b>Шаг 3. Найди сумму и произведение корней</b><div class="answer-row"><label>S <input type="number" data-step-field="sum" placeholder="Сумма"></label><label>P <input type="number" data-step-field="prod" placeholder="Произведение"></label></div><button class="btn ghost small" onclick="checkLessonStep(this)">Проверить шаг</button><div class="feedback step-feedback" data-step-feedback></div></div>
+    <div class="step-line"><b>Шаг 4. Найди корни</b><div class="answer-row"><input type="number" data-step-field="root1" placeholder="Первый корень"><input type="number" data-step-field="root2" placeholder="Второй корень"></div><button class="btn ghost small" onclick="checkLessonStep(this)">Проверить шаг</button><div class="feedback step-feedback" data-step-feedback></div></div>
+   </div>
+   <div class="task-actions"><button class="btn ghost small" onclick="hint('t7')">Подсказка</button><button class="btn ghost small" onclick="retry('t7')">Сбросить задание</button></div><div class="hint" data-hint>Если уравнение не приведённое, раздели каждый коэффициент на коэффициент перед x². Затем S = −p, P = q. Подбери два числа с такой суммой и произведением.</div><div class="feedback task-result" data-result></div>
+  </div>
+  <a class="btn secondary" href="#theory">↑ Вернуться к теории</a>
+ </div>
+</section>
+
+<section class="section" id="summary">
+ <div class="section-head"><div><div class="kicker">Этап 4 · 5 минут</div><h2>Проверим, что запомнили</h2></div></div>
+ <div class="panel">
+  <div class="question" data-q="s1"><div class="qtitle">1. Чему равна сумма корней уравнения x² + px + q = 0?</div><div class="options"><button class="option" data-v="p">p</button><button class="option" data-v="-p">−p</button><button class="option" data-v="q">q</button></div><div class="feedback" data-feedback></div></div>
+  <div class="question" data-q="s2"><div class="qtitle">2. Чему равно произведение корней?</div><div class="options"><button class="option" data-v="p">p</button><button class="option" data-v="-q">−q</button><button class="option" data-v="q">q</button></div><div class="feedback" data-feedback></div></div>
+  <div class="question" data-q="s3"><div class="qtitle">3. Как составить уравнение по двум известным корням?</div><div class="options"><button class="option" data-v="sumprod">Найти сумму и произведение и подставить в x² − Sx + P = 0</button><button class="option" data-v="add">Только сложить корни</button><button class="option" data-v="square">Возвести корни в квадрат</button></div><div class="feedback" data-feedback></div></div>
+  <div class="rule"><b>Рефлексия.</b> Как ты оцениваешь свою работу?</div>
+  <div class="options" style="margin-top:12px"><button class="option" onclick="reflect(this)">Я всё понял и могу решать самостоятельно.</button><button class="option" onclick="reflect(this)">Я понял правило, но хочу ещё потренироваться.</button><button class="option" onclick="reflect(this)">Мне пока нужна помощь.</button></div><div id="reflection" class="feedback"></div>
+ </div>
+</section>
+
+<section class="section homework" id="homework">
+ <div class="section-head"><div><div class="kicker">Этап 5 · самостоятельно</div><h2>Домашняя работа</h2><p class="muted">Заполни все задания. Итоговая проверка выполняется один раз — после неё ответы будут закрыты, а комментарии и правильные решения останутся доступны.</p></div></div>
+ <div class="panel" id="homeworkPanel">
+  <div class="task" data-task="h1"><div class="task-top"><span class="numtag">1</span><div><h3>Найди сумму и произведение</h3><div class="muted">x² − 11x + 24 = 0</div></div></div><div class="answer-row"><label>Сумма <input type="number" data-field="sum"></label><label>Произведение <input type="number" data-field="prod"></label></div><div class="task-actions"><button class="btn ghost small" onclick="hint('h1')">Подсказка</button></div><div class="hint" data-hint>Используй коэффициент при x и свободный член.</div><div class="feedback task-result" data-result></div></div>
+  <div class="task" data-task="h2"><div class="task-top"><span class="numtag">2</span><div><h3>Найди корни</h3><div class="muted">x² − 7x + 10 = 0</div></div></div><div class="answer-row"><input type="number" data-field="a" placeholder="Первый корень"><input type="number" data-field="b" placeholder="Второй корень"></div><div class="task-actions"><button class="btn ghost small" onclick="hint('h2')">Подсказка</button></div><div class="hint" data-hint>Найди пару с суммой 7 и произведением 10.</div><div class="feedback task-result" data-result></div></div>
+  <div class="task" data-task="h3"><div class="task-top"><span class="numtag">3</span><div><h3>Найди корни</h3><div class="muted">x² + 5x + 6 = 0</div></div></div><div class="answer-row"><input type="number" data-field="a" placeholder="Первый корень"><input type="number" data-field="b" placeholder="Второй корень"></div><div class="task-actions"><button class="btn ghost small" onclick="hint('h3')">Подсказка</button></div><div class="hint" data-hint>Сумма корней отрицательная, произведение положительное. Подумай о двух отрицательных числах.</div><div class="feedback task-result" data-result></div></div>
+  <div class="task" data-task="h4"><div class="task-top"><span class="numtag">4</span><div><h3>Составь уравнение</h3><div class="muted">Корни равны −2 и 6. Заполни x² + px + q = 0.</div></div></div><div class="answer-row"><label>Коэффициент p <input type="number" data-field="p"></label><label>Свободный член q <input type="number" data-field="q"></label></div><div class="task-actions"><button class="btn ghost small" onclick="hint('h4')">Подсказка</button></div><div class="hint" data-hint>p — число, противоположное сумме корней; q — их произведение.</div><div class="feedback task-result" data-result></div></div>
+  <div class="task" data-task="h5"><div class="task-top"><span class="numtag">5</span><div><h3>Реши уравнение по шагам</h3><div class="muted">x² − 4x − 12 = 0</div></div></div><div class="answer-row"><label>Сумма корней <input type="number" data-field="sum"></label><label>Произведение <input type="number" data-field="prod"></label><label>Первый корень <input type="number" data-field="a"></label><label>Второй корень <input type="number" data-field="b"></label></div><div class="task-actions"><button class="btn ghost small" onclick="hint('h5')">Подсказка</button></div><div class="hint" data-hint>Нужны два числа с суммой 4 и произведением −12. При отрицательном произведении знаки разные.</div><div class="feedback task-result" data-result></div></div>
+  <div class="rule"><button class="btn" id="checkHomeworkBtn" onclick="checkHomework()">Проверить всю домашнюю работу</button> <span class="score" id="homeScore" aria-live="polite"></span></div>
+  <div id="homeReportActions" class="report-actions" hidden><p><b>Проверка завершена.</b> Теперь можно выгрузить итоговый отчёт и отправить его учителю.</p><button class="btn" onclick="downloadHomeworkReport()">Выгрузить отчет по домашнему заданию</button><span class="muted" id="homeReportDate"></span></div>
+ </div>
+</section>
+<div class="footer">Интерактивный урок по алгебре · Теорема Виета · 8 класс<br><button class="btn ghost small" style="margin-top:12px" onclick="resetAll()">Сбросить весь прогресс</button></div>
+</div>
+
+<script>
+const stateKey='vieta_lesson_v1';
+let state={answers:{},done:{},reflection:'',homeworkReport:null,lessonSteps:{}};
+try{const saved=JSON.parse(localStorage.getItem(stateKey)||'null');if(saved)state={...state,...saved};}catch(e){}
+const configs={
+ t1:{fields:[],check:()=>true,explain:'Сумма равна 7, произведение равно 12. Корни 3 и 4.'},
+ t2:{fields:[],check:()=>true,explain:'Сумма равна −6, произведение равно 8. Корни −2 и −4.'},
+ t3:{check:()=>{const p=selected('t3');return p.length===2&&p.includes('4')&&p.includes('5')},explain:'4 + 5 = 9, а 4 · 5 = 20. Значит, корни — 4 и 5.'},
+ t4:{check:()=>subChoice('t4','a')==='pos'&&subChoice('t4','b')==='neg'&&subChoice('t4','c')==='diff',explain:'а) S = 5, P = 6 — оба положительные; б) S = −5, P = 6 — оба отрицательные; в) P = −6 — корни разных знаков.'},
+ t5:{fields:['sum','prod'],check:v=>v.sum===10&&v.prod===21,explain:'Сумма 3 + 7 = 10, произведение 3 · 7 = 21. Получаем x² − 10x + 21 = 0.'},
+ t6:{check:()=>choice('t6')==='sign',explain:'Сумма должна быть −4, а не 4. Корни −1 и −3: их сумма −4, произведение 3.'},
+ t7:{fields:[],check:()=>['divisor','p','q','sum','prod','root1','root2'].every(k=>Number.isFinite(stepVal(k))),explain:'2x² − 16x + 30 = 0. Делим на 2: x² − 8x + 15 = 0. S = 8, P = 15. Корни 3 и 5.'},
+ h1:{fields:['sum','prod'],check:v=>v.sum===11&&v.prod===24,explain:'Сумма корней 11, произведение 24.'},
+ h2:{fields:['a','b'],check:v=>pair(v.a,v.b,2,5),explain:'Корни 2 и 5: сумма 7, произведение 10.'},
+ h3:{fields:['a','b'],check:v=>pair(v.a,v.b,-2,-3),explain:'Корни −2 и −3: сумма −5, произведение 6.'},
+ h4:{fields:['p','q'],check:v=>v.p===-4&&v.q===-12,explain:'Сумма корней равна 4, поэтому p = −4. Произведение равно −12. Уравнение: x² − 4x − 12 = 0.'},
+ h5:{fields:['sum','prod','a','b'],check:v=>v.sum===4&&v.prod===-12&&pair(v.a,v.b,6,-2),explain:'Сумма 4, произведение −12. Подходят числа 6 и −2.'}
+};
+const answers={w1:'b',w3:'a',w4:'yes',w5:'3',s1:'-p',s2:'q',s3:'sumprod'};
+const explanations={
+ w1:'Квадратное уравнение содержит x², причём старший коэффициент не равен нулю.',
+ w3:'Решить уравнение — значит найти все значения переменной, при которых равенство верно.',
+ w4:'Да: 2² − 5·2 + 6 = 4 − 10 + 6 = 0.',
+ w5:'У квадратного уравнения может быть два, один или ни одного действительного корня.',
+ s1:'Сумма корней равна коэффициенту p с противоположным знаком: −p.',
+ s2:'Произведение корней равно свободному члену q.',
+ s3:'Если корни r₁ и r₂, то уравнение: x² − (r₁+r₂)x + r₁r₂ = 0.'
+};
+function save(){localStorage.setItem(stateKey,JSON.stringify(state));updateProgress();}
+function updateProgress(){
+ const stages=['warmup','theory','practice','summary','homework'];let count=0;
+ if(['w1','w2','w3','w4','w5'].every(k=>state.done[k]))count++;
+ if(state.done.theory)count++;
+ if(['t1','t2','t3','t4','t5','t6','t7'].every(k=>state.done[k]))count++;
+ if(['s1','s2','s3'].every(k=>state.done[k]))count++;
+ if(['h1','h2','h3','h4','h5'].every(k=>state.done[k]))count++;
+ document.getElementById('progressBar').style.width=(count/5*100)+'%';
+ document.getElementById('practiceScore').textContent='Верно: '+['t1','t2','t3','t4','t5','t6','t7'].filter(k=>state.done[k]).length+' из 7';
+}
+function num(v){return v.trim()===''?NaN:Number(String(v).replace(',','.'))}
+function stepVal(key){const i=document.querySelector('[data-step-field="'+key+'"]');return i?num(i.value):NaN}
+const stepExpected={t1sum:7,t1prod:12,t1root1:3,t1root2:4,t2sum:-6,t2prod:8,t2root1:-2,t2root2:-4,divisor:2,p:-8,q:15,sum:8,prod:15,root1:3,root2:5};
+function checkLessonStep(btn){const line=btn.closest('.step-line'),fields=[...line.querySelectorAll('[data-step-field]')],fb=line.querySelector('[data-step-feedback]'),group=btn.closest('[data-step-group]'),taskId=group.dataset.stepGroup;if(fields.some(i=>!Number.isFinite(num(i.value)))){line.classList.remove('correct');line.classList.add('incorrect');feedback(fb,false,'Заполни все поля этого шага.');return}const ok=fields.every(i=>num(i.value)===stepExpected[i.dataset.stepField]);line.classList.toggle('correct',ok);line.classList.toggle('incorrect',!ok);feedback(fb,ok,ok?'Шаг выполнен верно.':'Есть ошибка. Проверь вычисления и знаки, затем попробуй ещё раз.');state.lessonSteps=state.lessonSteps||{};state.lessonSteps[fields[0].dataset.stepField]=ok;state.answers[taskId]=Object.fromEntries([...group.querySelectorAll('[data-step-field]')].map(i=>[i.dataset.stepField,num(i.value)]));const all=[...group.querySelectorAll('.step-line')].every(x=>x.classList.contains('correct'));if(all){state.done[taskId]=true;feedback(document.querySelector('[data-task="'+taskId+'"] [data-result]'),true,configs[taskId]?.explain||'Все шаги выполнены верно.');}else state.done[taskId]=false;save();}
+function vals(el){const o={};el.querySelectorAll('[data-field]').forEach(i=>o[i.dataset.field]=num(i.value));return o}
+function pair(a,b,x,y){return (a===x&&b===y)||(a===y&&b===x)}
+function feedback(el,ok,msg){el.className='feedback show '+(ok?'good':'bad');el.textContent=(ok?'Верно! ':'Пока не получилось. ')+msg}
+function choice(id){return document.querySelector(`[data-task="${id}"] .option.selected`)?.dataset.v||''}
+function subChoice(id,sub){return document.querySelector(`[data-task="${id}"] [data-sub="${sub}"] .option.selected`)?.dataset.v||''}
+function selected(id){return [...document.querySelectorAll(`[data-task="${id}"] [data-pick].selected`)].map(x=>x.dataset.pick)}
+document.querySelectorAll('.options').forEach(group=>group.querySelectorAll('.option').forEach(btn=>btn.addEventListener('click',()=>{
+ if(btn.closest('.task')?.dataset.task==='t4' || btn.closest('.task')?.dataset.task==='t6' || btn.closest('[data-q]') || btn.closest('[data-sub]')){
+  btn.parentElement.querySelectorAll('.option').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');
+ }
+ if(btn.closest('[data-q]')){const q=btn.closest('[data-q]');state.answers[q.dataset.q]=btn.dataset.v;save();}
+})));
+document.querySelectorAll('[data-pick]').forEach(btn=>btn.addEventListener('click',()=>{
+ const selectedNow=btn.classList.contains('selected');if(!selectedNow&&selected('t3').length>=2)return;btn.classList.toggle('selected');
+}));
+function checkText(btn){
+ const q=btn.closest('[data-q]'),inp=q.querySelector('[data-answer]'),key=q.dataset.q;
+ const ok=inp.value.replace(/\s/g,'')===inp.dataset.answer;
+ const fb=q.querySelector('[data-feedback]');feedback(fb,ok,ok?'Коэффициенты указаны в правильном порядке.':'Запиши a, b и c по порядку, сохраняя знаки: перед x², перед x и свободный член.');
+ state.done[key]=ok;save();
+}
+function checkQuestion(q){
+ const key=q.dataset.q,selectedBtn=q.querySelector('.option.selected'),fb=q.querySelector('[data-feedback]');
+ if(key==='w2')return;
+ if(!selectedBtn){feedback(fb,false,'Сначала выбери ответ.');return}
+ const ok=selectedBtn.dataset.v===answers[key];feedback(fb,ok,explanations[key]);state.done[key]=ok;save();
+}
+document.querySelectorAll('[data-q] .option').forEach(b=>b.addEventListener('click',()=>{const q=b.closest('[data-q]');q.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}));
+document.querySelectorAll('[data-q] .option').forEach(b=>b.addEventListener('dblclick',()=>checkQuestion(b.closest('[data-q]'))));
+document.querySelectorAll('[data-q] .option').forEach(b=>b.addEventListener('click',()=>{const q=b.closest('[data-q]');if(q.dataset.q!=='w2'){const fb=q.querySelector('[data-feedback]');feedback(fb,b.dataset.v===answers[q.dataset.q],explanations[q.dataset.q]);state.done[q.dataset.q]=b.dataset.v===answers[q.dataset.q];save();}}));
+function checkTask(id){
+ if(id.startsWith('h'))return;
+ const el=document.querySelector(`[data-task="${id}"]`),cfg=configs[id],v=vals(el),result=el.querySelector('[data-result]');
+ const required=cfg.fields||[];
+ if(required.some(k=>!Number.isFinite(v[k]))){feedback(result,false,'Заполни все обязательные поля, затем проверь ответ.');return}
+ const ok=cfg.check(v);feedback(result,ok,cfg.explain+(ok?' Отличная работа.':' Проверь знаки и оба условия теоремы Виета. Исправь ответ и попробуй ещё раз.'));
+ state.done[id]=ok;state.answers[id]=v;save();
+}
+function hint(id){const el=document.querySelector(`[data-task="${id}"] .hint`);el.classList.toggle('show')}
+function retry(id){if(id.startsWith('h')&&state.homeworkReport)return;const el=document.querySelector(`[data-task="${id}"]`);el.querySelectorAll('input').forEach(i=>i.value='');el.querySelectorAll('.step-line').forEach(x=>{x.classList.remove('correct','incorrect');const f=x.querySelector('[data-step-feedback]');if(f){f.className='feedback step-feedback';f.textContent='';}});el.querySelectorAll('.selected').forEach(i=>i.classList.remove('selected'));const r=el.querySelector('[data-result]');if(r){r.className='feedback task-result';r.textContent=''}state.done[id]=false;delete state.answers[id];if(state.lessonSteps){const prefix=id==='t7'?['divisor','p','q','sum','prod','root1','root2']:Object.keys(state.lessonSteps).filter(k=>k.startsWith(id));prefix.forEach(k=>delete state.lessonSteps[k]);}save();}
+function checkHomework(){
+ if(state.homeworkReport){return;}
+ const ids=['h1','h2','h3','h4','h5'];
+ const missing=[];
+ ids.forEach(id=>{const el=document.querySelector(`[data-task="${id}"]`),cfg=configs[id],v=vals(el);if(!(cfg.fields||[]).every(k=>Number.isFinite(v[k])))missing.push(id);});
+ const out=document.getElementById('homeScore');
+ if(missing.length){out.textContent='Сначала заполни все поля во всех пяти заданиях.';missing.forEach(id=>{const el=document.querySelector(`[data-task="${id}"]`);el.classList.add('incorrect');});return;}
+ const labels={h1:'Найди сумму и произведение',h2:'Найди корни уравнения x² − 7x + 10 = 0',h3:'Найди корни уравнения x² + 5x + 6 = 0',h4:'Составь уравнение по корням −2 и 6',h5:'Реши уравнение x² − 4x − 12 = 0'};
+ const details={h1:'Правильно: S = 11, P = 24. Сумма равна 11, произведение — 24.',h2:'Правильно: корни 2 и 5. Их сумма 7, произведение 10.',h3:'Правильно: корни −2 и −3. Их сумма −5, произведение 6.',h4:'Правильно: p = −4, q = −12. Получаем x² − 4x − 12 = 0.',h5:'Правильно: S = 4, P = −12, корни 6 и −2.'};
+ const results=[];let correct=0;
+ ids.forEach((id,index)=>{const el=document.querySelector(`[data-task="${id}"]`),cfg=configs[id],v=vals(el),ok=cfg.check(v);if(ok)correct++;const message=ok?'Выполнено правильно. '+details[id]:'Есть ошибка. '+details[id];const fb=el.querySelector('[data-result]');feedback(fb,ok,message);el.classList.toggle('correct',ok);el.classList.toggle('incorrect',!ok);results.push({id,label:labels[id],ok,comment:message,answer:details[id]});el.querySelectorAll('input').forEach(i=>i.disabled=true);el.querySelectorAll('button').forEach(b=>b.disabled=true);state.answers[id]=v;state.done[id]=ok;});
+ const date=new Date();const dateText=date.toLocaleDateString('ru-RU');state.homeworkReport={date:dateText,iso:date.toISOString(),correct,total:5,results};
+ out.textContent=`Итог: ${correct} из 5 заданий выполнено правильно.`;
+ document.getElementById('checkHomeworkBtn').disabled=true;
+ document.getElementById('homeReportActions').hidden=false;
+ document.getElementById('homeReportDate').textContent='Дата проверки: '+dateText;
+ save();
+}
+function downloadHomeworkReport(){
+ const report=state.homeworkReport;if(!report)return;
+ const lines=['ОТЧЁТ ПО ДОМАШНЕМУ ЗАДАНИЮ','Тема: Теорема Виета · Алгебра, 8 класс','Дата выполнения: '+report.date,'','РЕЗУЛЬТАТЫ'];
+ report.results.forEach((r,i)=>{lines.push(`${i+1}. ${r.label} — ${r.ok?'ВЕРНО':'НЕВЕРНО'}`);lines.push(r.comment);lines.push('');});
+ lines.push(`ОБЩИЙ ИТОГ: ${report.correct} из ${report.total} заданий выполнено правильно.`);
+ const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='otchet_po_domashnemu_zadaniyu.txt';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+function reflect(btn){document.querySelectorAll('#summary .options .option').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');const out=document.getElementById('reflection');out.className='feedback show good';out.textContent='Ответ сохранён. Спасибо за честную оценку!';state.reflection=btn.textContent;save();}
+function resetAll(){if(confirm('Сбросить все ответы и прогресс урока?')){localStorage.removeItem(stateKey);location.reload();}}
+function restore(){
+ Object.entries(state.answers||{}).forEach(([id,vals])=>{if(['t1','t2','t7'].includes(id)&&vals&&typeof vals==='object')Object.entries(vals).forEach(([k,val])=>{const i=document.querySelector('[data-step-field="'+k+'"]');if(i&&Number.isFinite(val))i.value=val;});});
+ Object.entries(state.lessonSteps||{}).forEach(([key,ok])=>{const i=document.querySelector('[data-step-field="'+key+'"]');if(i){const line=i.closest('.step-line'),fb=line.querySelector('[data-step-feedback]');line.classList.toggle('correct',!!ok);line.classList.toggle('incorrect',!ok);if(ok)feedback(fb,true,'Шаг выполнен верно.');}});
+ Object.entries(state.answers||{}).forEach(([id,v])=>{
+  const el=document.querySelector(`[data-task="${id}"]`);if(el&&typeof v==='object')Object.entries(v).forEach(([k,val])=>{const i=el.querySelector(`[data-field="${k}"]`);if(i&&Number.isFinite(val))i.value=val;});
+ });
+ Object.entries(state.done||{}).forEach(([id,ok])=>{if(!ok)return;const el=document.querySelector(`[data-task="${id}"]`);if(el){const r=el.querySelector('[data-result]');if(r)feedback(r,true,configs[id]?.explain||'Ответ верный.');}});
+ if(state.reflection){const b=[...document.querySelectorAll('#summary .options .option')].find(x=>x.textContent===state.reflection);if(b){b.classList.add('selected');document.getElementById('reflection').textContent='Ответ сохранён.';document.getElementById('reflection').className='feedback show good';}}
+ if(state.homeworkReport){document.getElementById('homeReportActions').hidden=false;document.getElementById('homeReportDate').textContent='Дата проверки: '+state.homeworkReport.date;document.getElementById('checkHomeworkBtn').disabled=true;document.getElementById('homeScore').textContent=`Итог: ${state.homeworkReport.correct} из 5 заданий выполнено правильно.`;['h1','h2','h3','h4','h5'].forEach(id=>{const el=document.querySelector('[data-task="'+id+'"]');if(el){el.querySelectorAll('input,button').forEach(x=>x.disabled=true);const r=state.homeworkReport.results.find(z=>z.id===id);if(r){feedback(el.querySelector('[data-result]'),r.ok,r.comment);el.classList.toggle('correct',r.ok);el.classList.toggle('incorrect',!r.ok);}}});}
+ updateProgress();
+}
+restore();
+
+// Tap-friendly pop-up explanations: tap again or tap elsewhere to close.
+document.addEventListener('click',function(event){
+ const tip=event.target.closest('.tip');
+ document.querySelectorAll('.tip.open').forEach(item=>{if(item!==tip)item.classList.remove('open')});
+ if(tip){event.preventDefault();tip.classList.toggle('open');}
+});
+document.addEventListener('keydown',function(event){
+ if(event.key==='Escape')document.querySelectorAll('.tip.open').forEach(item=>item.classList.remove('open'));
+});
+
+</script>
+</body>
+</html>
