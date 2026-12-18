@@ -409,6 +409,70 @@ footer{padding:5px 0 28px;text-align:center;color:#82a6bc;font-size:11px;letter-
     }
 }
 
+/* Убираем резкую границу баннера */
+.hero .visual {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+/* Растягиваем декоративные ленты */
+.hero .visual::before {
+    width: 115% !important;
+    right: -5% !important;
+}
+
+.hero .visual::after {
+    width: 115% !important;
+    right: -5% !important;
+}
+
+/* Свечение на всю ширину */
+.hero .glow {
+    width: 100% !important;
+    left: 0 !important;
+}
+
+/* Орбиты не обрезаются по краям */
+.hero .orbit {
+    width: 90% !important;
+    left: 5% !important;
+}
+
+/* Мобильная версия */
+@media (max-width: 760px) {
+    .hero .visual {
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        top: auto !important;
+        width: 100% !important;
+        height: 145px !important;
+        margin: 0 !important;
+    }
+
+    .hero .visual::before {
+        width: 125% !important;
+        right: -12% !important;
+    }
+
+    .hero .visual::after {
+        width: 120% !important;
+        right: -10% !important;
+    }
+}
+
+@media (max-width: 390px) {
+    .hero .visual {
+        height: 115px !important;
+    }
+}
+
 
 </style>
 </head>
