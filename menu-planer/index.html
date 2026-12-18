@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+ <!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115192469', 'ym');
+
+    ym(115192469, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115192469" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eaf8fc">
@@ -16,7 +29,8 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.95) 0%,transparent 34%),radial-gradient(ellipse at 88% 28%,rgba(194,232,234,.55) 0%,transparent 38%),linear-gradient(145deg,#eaf8fb 0%,#dff1f4 42%,#f4fbfb 72%,#d8edf0 100%);color:var(--text);
  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px}
-.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+.metrika-note{margin:12px 0 0;padding:0 16px;font-size:13px;line-height:1.4;text-align:center;opacity:.7}
+ .snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4}
 .flake{position:absolute;top:-24px;color:#b7e2e8;opacity:.78;text-shadow:0 0 7px rgba(255,255,255,.95),0 0 15px rgba(126,197,207,.65);animation:fall linear infinite;filter:drop-shadow(0 0 3px rgba(255,255,255,.9))}
 @keyframes fall{to{transform:translate3d(22px,110vh,0) rotate(180deg)}}
 .wrap{width:min(900px,100% - 32px);margin:0 auto;padding:24px 0 48px;position:relative}
@@ -220,7 +234,9 @@ h1{color:#236d7b;text-shadow:0 2px 14px rgba(255,255,255,.95)}
   <div id="shoppingList"><div class="no-list">Здесь появится ваш общий список продуктов.<br>Сначала добавьте блюда в меню.</div></div>
  </div>
 </section>
-<div class="footer">❄ С ТЕПЛОМ К НОВОМУ ГОДУ ❄</div>
+<div class="footer">❄ С ТЕПЛОМ К НОВОМУ ГОДУ ❄
+<p class="metrika-note">Мы используем Яндекс Метрику для подсчёта посетителей.</p>
+</div>
 </main>
 <script>
 let dishes=JSON.parse(localStorage.getItem('light_menu_dishes')||'[]');
